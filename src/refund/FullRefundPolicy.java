@@ -1,4 +1,8 @@
-package refund;
+package discount;
 
-public class FullRefundPolicy {
+public class FullRefundPolicy implements RefundPolicy {
+
+    public double calculateRefund(double amountPaid) {
+        return amountPaid;
+    }
 }
