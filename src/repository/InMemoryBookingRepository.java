@@ -1,7 +1,7 @@
 package repository;
 
 import java.util.ArrayList;
-import java.util.List;
+
 import exception.BookingNotFoundException;
 import model.Booking;
 
@@ -49,7 +49,7 @@ public class InMemoryBookingRepository implements BookingRepository {
     }
 
     @Override
-    public List<Booking> findAll() {
+    public ArrayList<Booking> findAll() {
         return new ArrayList<>(bookings);
     }
 }
