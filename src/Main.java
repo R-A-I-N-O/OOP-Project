@@ -5,3 +5,10 @@ public class Main {
     }
 }
 // Do what you can, with what you have, where you are
+
+/* -----------------------------------------------------------------------------------
+to git last update ---------> git pull origin main
+to upload your code --------> git add (...)
+                              git commit -m (...)
+                              git push
+*/
