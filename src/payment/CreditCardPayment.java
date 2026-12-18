@@ -2,6 +2,10 @@ package payment;
 import exception.PaymentFailedException;
 
 public class CreditCardPayment implements Payable, Refundable {
+    private final String cardNumber;
+    public CreditCardPayment(String cardNumber) {
+        this.cardNumber = cardNumber;
+    }
 
     @Override
     public boolean pay(double amount) throws PaymentFailedException {
