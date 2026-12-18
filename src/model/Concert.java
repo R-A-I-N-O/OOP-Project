@@ -8,7 +8,7 @@ package model;
 double stageFee) {
  super(eventCode, title, basePrice);
  setArtist(artist);
-10 setStageFee(stageFee);
+ setStageFee(stageFee);
  }
 
  public String getArtist() {

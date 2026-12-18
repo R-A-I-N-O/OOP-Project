@@ -8,8 +8,8 @@ public class Main {
 
 /* -----------------------------------------------------------------------------------
 to git last update ---------> git pull origin main
-to upload your code --------> git add (...)
-                              git commit -m (...)
+to upload your code --------> git add .
+                              git commit -m ("رسالة توضّح إيه اللي عدّلته")
                               git push
 or just copy paste this in terminal
 

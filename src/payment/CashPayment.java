@@ -1,5 +1,8 @@
 
 package payment;
+
+import exception.PaymentFailedException;
+
 public class CashPayment implements Payable {
 
     @Override
