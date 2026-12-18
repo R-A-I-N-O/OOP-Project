@@ -1,4 +1,5 @@
 package payment;
+import exception.PaymentFailedException;
 
 public class WalletPayment implements Payable, Refundable {
 
