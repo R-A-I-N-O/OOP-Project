@@ -9,7 +9,7 @@ public class Booking {
     private String bookingId;
     private Customer customer;
     private ArrayList<BookingItem> items;
-    private DiscountStrategy discount;
+    private NoDiscount discount;
     private boolean paid;
     private boolean cancelled;
     private double amountPaid;
@@ -44,7 +44,7 @@ public class Booking {
         return new ArrayList<BookingItem>(items);
     }
 
-    public DiscountStrategy getDiscount() {
+    public NoDiscount getDiscount() {
         return discount;
     }
 
@@ -69,7 +69,7 @@ public class Booking {
         items.add(item);
     }
 
-    public void setDiscount(DiscountStrategy discount) {
+    public void setDiscount(NoDiscount discount) {
         if (paid || cancelled) {
             throw new IllegalStateException("Cannot change discount");
         }
