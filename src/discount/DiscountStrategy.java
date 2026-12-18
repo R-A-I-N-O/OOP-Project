@@ -1,5 +1,5 @@
 package discount;
 
 public interface DiscountStrategy {
-    double apply(double amount);
+    double apply(double originalTotal);
 }
