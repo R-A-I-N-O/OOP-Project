@@ -31,12 +31,12 @@ public class Booking {
         this.cancelled = false;
         this.amountPaid = 0.0;
     }
-    public void addItem(Event event, int quantity) {
+    public void addItem(BookingItem item) {
         if (paid || cancelled) {
             throw new IllegalStateException("Cannot modify this booking");
         }
 
-        items.add(new BookingItem(event, quantity));
+        items.add(item);
     }
     public void setDiscount(DiscountStrategy discount) {
         if (paid || cancelled) {
@@ -49,7 +49,7 @@ public class Booking {
 
         this.discount = discount;
     }
-    public double calculateOriginalTotal() {
+    public double getOriginalTotal() {
         double total = 0.0;
         for (BookingItem item : items) {
             total += item.calculateSubtotal();
@@ -59,7 +59,7 @@ public class Booking {
 
 
     public double calculateTotalAfterDiscount() {
-        return discount.apply(calculateOriginalTotal());
+        return discount.apply(getOriginalTotal());
     }
 
     public void ensureCanBePaid() {

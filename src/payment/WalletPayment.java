@@ -10,7 +10,7 @@ public class WalletPayment implements Payable, Refundable {
     }
 
     @Override
-    public void pay(double amount) throws PaymentFailedException {
+    public boolean pay(double amount) throws PaymentFailedException {
 
         if (amount <= 0) {
             throw new PaymentFailedException("Invalid payment amount");
@@ -24,6 +24,7 @@ public class WalletPayment implements Payable, Refundable {
 
         System.out.println("Paid " + amount + " using Wallet");
         System.out.println("Remaining Balance: " + balance);
+        return true;
     }
 
     @Override

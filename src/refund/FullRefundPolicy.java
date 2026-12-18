@@ -1,4 +1,4 @@
-package discount;
+package refund;
 
 public class FullRefundPolicy implements RefundPolicy {
 
