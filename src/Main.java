@@ -1,3 +1,4 @@
+import java.util.Scanner;
 import discount.*;
 import exception.*;
 import model.*;
@@ -11,18 +12,101 @@ import service.*;
 
 public class Main {
     public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
         EventCatalog catalog = new EventCatalog();
         catalog.addEvent(new Concert("C1", "Final is coming", 500, "AmrDiab", 100));
-        catalog.addEvent(new Conference("CF1","Women's Freedom",20,2,50));
-        catalog.addEvent(new SportsMatch("S1","World Cup",999999,"Span","Egypt",7000));
+        catalog.addEvent(new Conference("CF1", "Women's Freedom", 20, 2, 50));
+        catalog.addEvent(new SportsMatch("S1", "World Cup", 999999, "Span", "Egypt", 7000));
 
+        System.out.println("For Demo Press 1\nFor Interactive Booking Press 2");
+        int Choice = input.nextInt();
+        input.nextLine();
+        if (Choice == 2)
+            runInteractive(input, catalog);
+        else
+            runDemo(catalog);
+    }
+    private static void printCatalog(EventCatalog catalog){
         System.out.println("\t\t\t\t\t CATALOG");
         for (Event i: catalog.getEvents()){
             System.out.println(i.getEventCode()+" - "+i.getTitle()+" | "+i.getClass().getSimpleName()+" |Ticket: "+i.calculateTicketPrice());
-        }
+        }}
 
+    private static void runInteractive(Scanner input,EventCatalog catalog){
+        printCatalog(catalog);
+        System.out.print("\nEvent code: ");
+        Event event = catalog.findByCode(input.nextLine().toUpperCase());
+        if (event == null)
+        {
+            System.out.println("Event not found.");
+            return;
+        }
+        System.out.print("Name: ");
+        String name = input.nextLine();
+        System.out.print("Email: ");
+        String email = input.nextLine();
+        System.out.print("Phone: ");
+        String phone = input.nextLine();
+        Customer customer = new Customer(name, email, phone);
+        System.out.print("Quantity: ");
+        int quantity =input.nextInt();
+        System.out.print("Discount % (0 for none): ");
+        double discount = input.nextDouble();
+        System.out.print("Payment (1: Credit Card, 2: Wallet): ");
+        int paymentChoice = input.nextInt();
+        input.nextLine();
+
+        BookingService service;
+        Payable payable;
+        Refundable refundable;
+
+        if (paymentChoice ==2){
+            System.out.println("Wallet Balance: ");
+            double balance =input.nextDouble();
+            input.nextLine();
+            WalletPayment wallet= new WalletPayment(balance);
+            payable = wallet;
+            refundable= wallet;
+            service=    new BookingService(new InMemoryBookingRepository(),new FullRefundPolicy(),new EmailNotification());
+
+        }
+        else {
+            System.out.print("Card number (16 digits): ");
+            String cardNumber = input.nextLine();
+            CreditCardPayment card = new CreditCardPayment(cardNumber);
+            payable = card;
+            refundable = card;
+            service = new BookingService(new InMemoryBookingRepository(), new FullRefundPolicy(), new EmailNotification());
+        }
+        Booking booking = service.createBooking(customer);
+        service.addItem(booking.getBookingId(), event,quantity);
+        if (discount>0)
+            service.applyDiscount(booking.getBookingId(), new PercentageDiscount(discount));
+
+        System.out.println("Created Booking "+booking.getBookingId()+
+                "\nTicket Price: "+event.calculateTicketPrice()+
+                "\nOrignal Toyal: "+booking.getOriginalTotal()+
+                "\nafter discount: "+booking.calculateTotalAfterDiscount());
+        try {
+            service.checkout(booking.getBookingId(), payable);
+            System.out.println("booking Paid ? "+booking.isPaid());
+        }catch (PaymentFailedException e){
+            System.out.println("Payment Failed Exception "+e.getMessage());
+            System.out.println("Booking Paid?"+booking.isPaid());
+            return;
+        }
+        System.out.print("Cancel booking? (y/n): ");
+        String cancel= input.nextLine();
+        if (cancel.equalsIgnoreCase("y")){
+            service.cancel(booking.getBookingId(), refundable);
+            System.out.println("booking Cancelled? "+booking.isCancelled());
+        }
+    }
+
+    private static void runDemo(EventCatalog catalog){
+        printCatalog(catalog);
         Event concert = catalog.findByCode("C1");
-        Event Cconference =catalog.findByCode("CF1");
+        Event conference =catalog.findByCode("CF1");
         Event sportsMatch = catalog.findByCode("S1");
         Customer customer = new Customer("Remon", "remon@gmail.com", "01234567890");
 
@@ -37,13 +121,13 @@ public class Main {
         System.out.println("\t\t\t\t\t SWAP TEST");
         BookingService service2 = new BookingService(new InMemoryBookingRepository(), new HalfRefundPolicy(), new SmsNotification());
         WalletPayment wallet = new WalletPayment(5000);
-        runBooking(service2, customer, concert, wallet, wallet);
+        runBooking(service2, customer, conference, wallet, wallet);
 
         System.out.println();
         System.out.println("\t\t\t\t\t FAILED PAYMENT");
         BookingService service3 = new BookingService(new InMemoryBookingRepository(), new FullRefundPolicy(), new EmailNotification());
         Booking booking = service3.createBooking(customer);
-        service3.addItem(booking.getBookingId(), concert, 10);
+        service3.addItem(booking.getBookingId(), sportsMatch, 10);
         service3.applyDiscount(booking.getBookingId(), new PercentageDiscount(50));
         try {
             service3.checkout(booking.getBookingId(), new WalletPayment(100));
@@ -53,28 +137,28 @@ public class Main {
         System.out.println("Booking Paid?" + booking.isPaid());
     }
 
-        private static Booking prepareBooking(BookingService service,Customer customer,Event event){
-            Booking booking = service.createBooking(customer);
-            service.addItem(booking.getBookingId(), event,10);
-            service.applyDiscount(booking.getBookingId(), new PercentageDiscount(50));
-            return booking;
-        }
-        private static void runBooking(BookingService service,Customer customer,Event event,Payable payable,Refundable refundable){
-            Booking booking = prepareBooking(service,customer, event);
-            System.out.println("Created Booking "+booking.getBookingId()+
-                    "\nTicket Price: "+event.calculateTicketPrice()+
-                    "\nOrignal Toyal: "+booking.getOriginalTotal()+
-                    "\nafter discount: "+ booking.calculateTotalAfterDiscount());
-            service.checkout(booking.getBookingId(), payable);
-            System.out.println("booking Paid ? " + booking.isPaid());
+    private static Booking prepareBooking(BookingService service,Customer customer,Event event){
+        Booking booking = service.createBooking(customer);
+        service.addItem(booking.getBookingId(), event,10);
+        service.applyDiscount(booking.getBookingId(), new PercentageDiscount(50));
+        return booking;
+    }
+    private static void runBooking(BookingService service,Customer customer,Event event,Payable payable,Refundable refundable){
+        Booking booking = prepareBooking(service,customer, event);
+        System.out.println("Created Booking "+booking.getBookingId()+
+                "\nTicket Price: "+event.calculateTicketPrice()+
+                "\nOrignal Toyal: "+booking.getOriginalTotal()+
+                "\nafter discount: "+ booking.calculateTotalAfterDiscount());
+        service.checkout(booking.getBookingId(), payable);
+        System.out.println("booking Paid ? " + booking.isPaid());
+        service.cancel(booking.getBookingId(), refundable);
+        System.out.println("booking Cancelled? " + booking.isCancelled());
+        try {
             service.cancel(booking.getBookingId(), refundable);
-            System.out.println("booking Cancelled? " + booking.isCancelled());
-            try {
-                service.cancel(booking.getBookingId(), refundable);
-            }catch (IllegalStateException e){
-                System.out.println("IllegalStateException " + e.getMessage());
-            }
+        }catch (IllegalStateException e){
+            System.out.println("Illegal State Exception " + e.getMessage());
         }
+    }
 
 
 }
