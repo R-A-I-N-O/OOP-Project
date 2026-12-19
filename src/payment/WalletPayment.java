@@ -12,7 +12,7 @@ public class WalletPayment implements Payable, Refundable {
     @Override
     public boolean pay(double amount) throws PaymentFailedException {
 
-        if (amount <= 0) {
+        if (amount < 0) {
             throw new PaymentFailedException("Invalid payment amount");
         }
 

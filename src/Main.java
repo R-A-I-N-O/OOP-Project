@@ -23,8 +23,12 @@ public class Main {
         input.nextLine();
         if (Choice == 2)
             runInteractive(input, catalog);
-        else
+        else if (Choice == 1)
             runDemo(catalog);
+        else {
+            System.out.println("Invalid choice.");
+            return;
+        }
     }
     private static void printCatalog(EventCatalog catalog){
         System.out.println("\t\t\t\t\t CATALOG");
@@ -50,8 +54,16 @@ public class Main {
         Customer customer = new Customer(name, email, phone);
         System.out.print("Quantity: ");
         int quantity =input.nextInt();
+        if (quantity <= 0){
+            System.out.println("Invalid quantity.");
+            return;
+        }
         System.out.print("Discount % (0 for none): ");
         double discount = input.nextDouble();
+        if (discount < 0 || discount > 100){
+            System.out.println("Invalid discount.");
+            return;
+        }
         System.out.print("Payment (1: Credit Card, 2: Wallet): ");
         int paymentChoice = input.nextInt();
         input.nextLine();
@@ -61,22 +73,26 @@ public class Main {
         Refundable refundable;
 
         if (paymentChoice ==2){
-            System.out.println("Wallet Balance: ");
+            System.out.print("Wallet Balance: ");
             double balance =input.nextDouble();
             input.nextLine();
             WalletPayment wallet= new WalletPayment(balance);
             payable = wallet;
             refundable= wallet;
-            service=    new BookingService(new InMemoryBookingRepository(),new FullRefundPolicy(),new EmailNotification());
+            service=    new BookingService(new InMemoryBookingRepository(),new HalfRefundPolicy(),new SmsNotification());
 
         }
-        else {
+        else if (paymentChoice == 1) {
             System.out.print("Card number (16 digits): ");
             String cardNumber = input.nextLine();
             CreditCardPayment card = new CreditCardPayment(cardNumber);
             payable = card;
             refundable = card;
             service = new BookingService(new InMemoryBookingRepository(), new FullRefundPolicy(), new EmailNotification());
+        }
+        else {
+            System.out.println("Invalid choice.");
+            return;
         }
         Booking booking = service.createBooking(customer);
         service.addItem(booking.getBookingId(), event,quantity);
