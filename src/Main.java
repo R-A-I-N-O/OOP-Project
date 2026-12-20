@@ -33,7 +33,7 @@ public class Main {
     private static void printCatalog(EventCatalog catalog){
         System.out.println("\t\t\t\t\t CATALOG");
         for (Event i: catalog.getEvents()){
-            System.out.println(i.getEventCode()+" - "+i.getTitle()+" | "+i.getClass().getSimpleName()+" |Ticket: "+i.calculateTicketPrice());
+            System.out.println(i.getEventCode()+" - "+i.getTitle()+" - "+i.getClass().getSimpleName()+" - Ticket: "+i.calculateTicketPrice());
         }}
 
     private static void runInteractive(Scanner input,EventCatalog catalog){
@@ -52,7 +52,7 @@ public class Main {
         System.out.print("Phone: ");
         String phone = input.nextLine();
         Customer customer = new Customer(name, email, phone);
-        System.out.print("Quantity: ");
+        System.out.print("How many tickets do u want: ");
         int quantity =input.nextInt();
         if (quantity <= 0){
             System.out.println("Invalid quantity.");
@@ -64,7 +64,7 @@ public class Main {
             System.out.println("Invalid discount.");
             return;
         }
-        System.out.print("Payment (1: Credit Card, 2: Wallet): ");
+        System.out.print("Choose Payment Method \n(1): Credit Card \n(2): Wallet: \n");
         int paymentChoice = input.nextInt();
         input.nextLine();
 
@@ -103,6 +103,14 @@ public class Main {
                 "\nTicket Price: "+event.calculateTicketPrice()+
                 "\nOrignal Toyal: "+booking.getOriginalTotal()+
                 "\nafter discount: "+booking.calculateTotalAfterDiscount());
+        System.out.println("Do you want to Pay "+booking.calculateTotalAfterDiscount()+" y/n");
+        String approve= input.nextLine();
+        if (approve.equals("n")){
+            System.out.println("Payment Failed duo to customer Bakhieel!!! \nHe can't afford even a ticket!");
+            return;
+        }
+        else
+        {
         try {
             service.checkout(booking.getBookingId(), payable);
             System.out.println("booking Paid ? "+booking.isPaid());
@@ -110,10 +118,10 @@ public class Main {
             System.out.println("Payment Failed Exception "+e.getMessage());
             System.out.println("Booking Paid?"+booking.isPaid());
             return;
-        }
-        System.out.print("Cancel booking? (y/n): ");
+        }}
+        System.out.print("Do you want to Cancel ur booking? y/n: ");
         String cancel= input.nextLine();
-        if (cancel.equalsIgnoreCase("y")){
+        if (cancel.equals("y")){
             service.cancel(booking.getBookingId(), refundable);
             System.out.println("booking Cancelled? "+booking.isCancelled());
         }
